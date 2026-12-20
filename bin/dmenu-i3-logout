@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+# Configurações
+[ -f "$HOME/.local/bin/dmenu-theming" ] && . "$HOME/.local/bin/dmenu-theming"
+lines="${lines:--l 5}"  # Aumentei para 5 linhas
+font="${font:--fn 'Inconsolata-15'}"
+colors="${colors:--nb #2C323E -nf #9899a0 -sb #BF616A -sf #2C323E}"
+
+# Função de menu
+dmenu_cmd() {
+    dmenu -i -p "$1" $lines $colors $font
+}
+
+# Menu principal
+option=$(echo -e "Sair do i3\nReiniciar\nDesligar\nSuspender\nBloquar Tela\nReiniciar i3\nRecarregar i3" | dmenu_cmd "O que você quer?")
+
+# Confirmação
+confirm() {
+    [[ $(echo -e "Sim\nNão" | dmenu_cmd "$1") == "Sim" ]]
+}
+
+case "$option" in
+    "Sair do i3")
+        confirm "Quer mesmo sair do i3wm?" && i3-msg exit
+        ;;
+    "Reiniciar")
+        confirm "Quer mesmo reiniciar o sistema?" && systemctl reboot
+        ;;
+    "Desligar")
+        confirm "Quer mesmo desligar o computador?" && systemctl poweroff
+        ;;
+    "Suspender")
+        confirm "Quer suspender o computador?" && systemctl suspend
+        ;;
+    "Bloquar Tela")
+        # Instale: sudo pacman -S i3lock
+        confirm "Quer bloquar a tela?" && i3lock -c 000000
+        ;;
+    "Reiniciar i3")
+        confirm "Reiniciar o i3?" && i3-msg restart
+        ;;
+    "Recarregar i3")
+        confirm "Recarregar configuração do i3?" && i3-msg reload
+        ;;
+esac
+
+exit 0

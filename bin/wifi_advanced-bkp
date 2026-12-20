@@ -1,0 +1,43 @@
+#!/bin/bash
+# ~/.local/bin/wifi_advanced
+
+case $BLOCK_BUTTON in
+    1) # Clique esquerdo - Abre manager de rede
+        nm-connection-editor &
+        ;;
+    2) # Clique do meio - Recarrega
+        sudo systemctl restart NetworkManager
+        ;;
+    3) # Clique direito - Liga/desliga WiFi
+        if nmcli radio wifi | grep -q "enabled"; then
+            nmcli radio wifi off
+        else
+            nmcli radio wifi on
+        fi
+        ;;
+esac
+
+# Obtém status
+if nmcli radio wifi | grep -q "enabled"; then
+    SSID=$(nmcli -t -f active,ssid dev wifi | grep '^yes' | cut -d: -f2)
+    if [ -n "$SSID" ]; then
+        STRENGTH=$(nmcli -t -f active,signal dev wifi | grep '^yes' | cut -d: -f2)
+        
+        # Define ícone baseado na força
+        if [ "$STRENGTH" -gt 75 ]; then
+            ICON="<span foreground='#A3BE8C'> </span>"
+        elif [ "$STRENGTH" -gt 50 ]; then
+            ICON="<span foreground='#EBCB8B'> </span>"
+        elif [ "$STRENGTH" -gt 25 ]; then
+            ICON="<span foreground='#DBAB6B'> </span>"
+        else
+            ICON="<span foreground='#BF616A'> </span>"
+        fi
+        
+        echo "$ICON $SSID"
+    else
+        echo "<span foreground='#BF616A'>睊 Disconnected</span>"
+    fi
+else
+    echo "<span foreground='#BF616A'>睊 WiFi Off</span>"
+fi

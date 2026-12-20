@@ -1,0 +1,24 @@
+#!/bin/bash
+# ~/.local/bin/wifi_debug
+echo "=== DIAGNÓSTICO WiFi ==="
+echo ""
+echo "1. Usuário atual: $(whoami)"
+echo "2. NetworkManager status: $(systemctl is-active NetworkManager 2>/dev/null || echo 'inativo')"
+echo ""
+echo "3. Saída completa do nmcli radio wifi:"
+nmcli radio wifi
+echo ""
+echo "4. Saída completa do nmcli -t -f active,ssid dev wifi:"
+nmcli -t -f active,ssid dev wifi
+echo ""
+echo "5. Saída completa do nmcli -t -f active,signal dev wifi:"
+nmcli -t -f active,signal dev wifi
+echo ""
+echo "6. Interfaces de rede disponíveis:"
+ip link show | grep -E "wl|wifi|wireless" -i
+echo ""
+echo "7. Tentando iwgetid:"
+iwgetid -r 2>/dev/null || echo "iwgetid não disponível"
+echo ""
+echo "8. Tentando iw:"
+iw dev 2>/dev/null | grep -A5 -B5 "ssid"

@@ -1,0 +1,4 @@
+#!/bin/bash
+LD_PRELOAD=/usr/lib/libwayland-client.so ~/.local/bin/spokenly.appimage --appimage-extract-and-run
+#./spokenly --no-sandbox --disable-gpu --ozone-platform=x11
+

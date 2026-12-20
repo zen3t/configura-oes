@@ -1,0 +1,44 @@
+#!/bin/bash
+# ~/.local/bin/wifi_corrected
+
+case $BLOCK_BUTTON in
+    1) nm-connection-editor & ;;
+    2) pkexec systemctl restart NetworkManager 2>/dev/null || sudo systemctl restart NetworkManager ;;
+    3) 
+        if nmcli radio wifi | grep -q "enabled"; then
+            nmcli radio wifi off
+        else
+            nmcli radio wifi on
+        fi
+        ;;
+esac
+
+# Verifica se está conectado
+CONNECTED_SSID=$(nmcli -t -f active,ssid dev wifi | grep '^yes:' | cut -d: -f2)
+
+if [ -n "$CONNECTED_SSID" ]; then
+    # Está conectado a uma rede
+    SIGNAL=$(nmcli -t -f active,signal dev wifi | grep '^yes:' | cut -d: -f2)
+    
+    # Remove espaços extras se houver
+    CONNECTED_SSID=$(echo "$CONNECTED_SSID" | xargs)
+    
+    # Escolhe cor baseada na força do sinal
+    if [ "$SIGNAL" -gt 75 ]; then
+        COLOR="#A3BE8C"
+    elif [ "$SIGNAL" -gt 50 ]; then
+        COLOR="#EBCB8B"
+    elif [ "$SIGNAL" -gt 25 ]; then
+        COLOR="#DBAB6B"
+    else
+        COLOR="#BF616A"
+    fi
+    
+    echo "<span foreground='$COLOR'>  $CONNECTED_SSID ($SIGNAL%)</span>"
+    echo "<span foreground='$COLOR'>  $CONNECTED_SSID ($SIGNAL%)</span>"
+    
+else
+    # Não conectado
+    echo "<span foreground='#BF616A'>睊 Não conectado</span>"
+    echo "<span foreground='#BF616A'>睊 Não conectado</span>"
+fi
